@@ -19,7 +19,7 @@ Modern Android weather application built using Kotlin and Jetpack Compose follow
 - Modern UI
 
 ## Demo
-https://youtube.com/shorts/EKoiY_iMXPE\?feature\=share
+[https://youtube.com/shorts/EKoiY_iMXPE\?feature\=share](https://www.youtube.com/watch?v=EKoiY_iMXPE)
 
 ## Architecture
 The app follows:
