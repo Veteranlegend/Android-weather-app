@@ -6,7 +6,7 @@ Modern Android weather application built using **Kotlin** and **Jetpack Compose*
 
 ## 📱 Demo
 
-👉 https://youtube.com/shorts/EKoiY_iMXPE
+👉 https://www.youtube.com/watch?v=EKoiY_iMXPE
 
 ---
 
@@ -21,7 +21,7 @@ This project follows a clean separation of concerns:
 
 ✔️ MVVM  
 ✔️ Clean Architecture  
-✔️ Scalable & maintainable structure  
+✔️ Scalable and maintainable structure  
 
 ---
 
@@ -38,13 +38,18 @@ This project follows a clean separation of concerns:
 
 ## ✨ Features
 
-- 📍 City selection
-- ⭐ Favorite cities system
-- 📊 Scrollable hourly forecast
-- 📅 7-day forecast
-- ☁️ Modern UI with dynamic weather display
-- 💾 Local caching (SharedPreferences)
+- City selection
+- Favorite cities system
+- Scrollable hourly forecast
+- 7-day forecast
+- Modern UI with dynamic weather display
+- Local caching using SharedPreferences
 
 ---
 
 ## 📂 Project Structure
+
+```text
+app/      -> UI and ViewModels
+domain/   -> Business logic
+data/     -> Repository and API layer
