@@ -70,33 +70,25 @@ fun WeatherContent(
     location: String,
     navController: NavController
 ) {
-
     Surface(color = MaterialTheme.colors.background) {
-
-        // Boolean state to hold if request was successful
         var isLoaded by rememberSaveable { mutableStateOf(false) }
 
-
-        // Retry callback
-        val retry: () -> Unit = { viewModel.fetchOneCall(latitude, longitude) }
+        val retry: () -> Unit = { }
 
         LaunchedEffect(key1 = "initial") {
             if (!viewModel.isInitialLoadComplete.value) {
-                // Fetch data for the current location
                 viewModel.fetchInitialData(latitude, longitude)
             }
         }
 
-        // Handle city selections
         LaunchedEffect(key1 = viewModel.selectedLocation.value) {
             viewModel.selectedLocation.value?.let {
                 if (viewModel.isInitialLoadComplete.value) {
-                    viewModel.fetchOneCall(it.latitude, it.longitude)
+                    // OneCall removed
                 }
             }
         }
 
-        // Update UI according to network result state
         when (val result = viewModel.oneCallWeather.collectAsState().value) {
             is NetworkResult.Loading -> {
                 LoadingScreen()
@@ -110,15 +102,14 @@ fun WeatherContent(
                         result.data
                     )
                 }
+
                 WeatherScreen(
                     preferenceUnits = preferenceUnits,
                     oneCall = result.data,
-                    location,
-                    viewModel,
-                    onCitySelected = { lat, long ->
-                        viewModel.fetchOneCall(lat, long)
-                    },
-                    navController
+                    location = location,
+                    viewModel = viewModel,
+                    onCitySelected = { _, _ -> },
+                    navController = navController
                 )
             }
 
@@ -128,15 +119,16 @@ fun WeatherContent(
                     WeatherScreen(
                         preferenceUnits = preferenceUnits,
                         oneCall = cachedData,
-                        location,
-                        viewModel,
-                        onCitySelected = { lat, long ->
-                            viewModel.fetchOneCall(lat, long)
-                        },
-                        navController
+                        location = location,
+                        viewModel = viewModel,
+                        onCitySelected = { _, _ -> },
+                        navController = navController
                     )
                 } else {
-                    ErrorScreen(error = result.data!!, retry)
+                    ErrorScreen(
+                        error = result.data!!,
+                        retry = retry
+                    )
                 }
             }
 
@@ -146,27 +138,29 @@ fun WeatherContent(
                     WeatherScreen(
                         preferenceUnits = preferenceUnits,
                         oneCall = cachedData,
-                        location,
-                        viewModel,
-                        onCitySelected = { lat, long ->
-                            viewModel.fetchOneCall(lat, long)
-                        },
-                        navController
+                        location = location,
+                        viewModel = viewModel,
+                        onCitySelected = { _, _ -> },
+                        navController = navController
                     )
                 } else {
-                    FailureScreen(message = "Error", retry)
+                    FailureScreen(
+                        message = "Error",
+                        retry = retry
+                    )
                 }
             }
 
             is NetworkResult.Empty -> {
                 LoadingScreen()
             }
+
+            null -> {
+                LoadingScreen()
+            }
         }
-
     }
-
 }
-
 
 @ExperimentalAnimationApi
 @Composable
@@ -179,10 +173,11 @@ fun WeatherScreen(
     navController: NavController
 ) {
     val selectedLocation = viewModel.selectedLocation.collectAsState()
+
     Box {
         Image(
             modifier = Modifier.fillMaxSize(),
-            painter = painterResource(R.drawable.clouds),
+            painter = painterResource(id = R.drawable.clouds),
             contentDescription = "background_image",
             contentScale = ContentScale.Crop
         )
@@ -191,19 +186,17 @@ fun WeatherScreen(
             backgroundColor = Color.Transparent,
             topBar = {
                 WeatherToolBar(
-                    onCitySelected,
-                    viewModel,
-                    navController
-
+                    onCitySelected = onCitySelected,
+                    viewModel = viewModel,
+                    navController = navController
                 )
-            },
+            }
         ) {
             ConstraintLayout(
-                modifier = Modifier
-                    .fillMaxSize()
+                modifier = Modifier.fillMaxSize()
             ) {
-
                 val (topLayout, bottomLayout) = createRefs()
+
                 Column(
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -217,11 +210,16 @@ fun WeatherScreen(
                         fontWeight = FontWeight.Bold,
                         color = Color.White
                     )
+
                     Text(
-                        text = oneCall.current?.dt?.toDate()!!,
-                        style = TextStyle(fontSize = 15.sp, color = Color.White)
+                        text = oneCall.current?.dt?.toDate().orEmpty(),
+                        style = TextStyle(
+                            fontSize = 15.sp,
+                            color = Color.White
+                        )
                     )
                 }
+
                 Column(
                     modifier = Modifier
                         .constrainAs(topLayout) {
@@ -235,67 +233,91 @@ fun WeatherScreen(
                             .fillMaxSize()
                             .padding(top = dimensions.weatherIconPadding)
                             .wrapContentSize(Alignment.Center),
-                        horizontalAlignment = Alignment.CenterHorizontally,
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        // Circle Shape
                         Box(
                             modifier = Modifier
                                 .size(180.dp)
-                                .background(Color(0xFF3593BC), shape = CircleShape)
+                                .background(
+                                    color = Color(0xFF3593BC),
+                                    shape = CircleShape
+                                )
                                 .align(Alignment.CenterHorizontally)
                         ) {
-                            // Main temp on screen in circle
                             Text(
-                                text = oneCall.current?.temp!!.toTemperature(preferenceUnits.temperature),
+                                text = oneCall.current?.temp?.toTemperature(preferenceUnits.temperature).orEmpty(),
                                 color = Color.White,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 38.sp,
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier.align(Alignment.Center)
                             )
+
                             Text(
-                                text = oneCall.current!!.weather?.get(0)!!.description!!.replaceFirstChar {
-                                    if (it.isLowerCase()) it.titlecase(
-                                        Locale.getDefault()
-                                    ) else it.toString()
-                                },
+                                text = oneCall.current?.weather
+                                    ?.getOrNull(0)
+                                    ?.description
+                                    ?.replaceFirstChar {
+                                        if (it.isLowerCase()) {
+                                            it.titlecase(Locale.getDefault())
+                                        } else {
+                                            it.toString()
+                                        }
+                                    }
+                                    .orEmpty(),
                                 style = TextStyle(
                                     color = Color.White,
                                     fontWeight = FontWeight.Medium,
                                     fontSize = 16.sp,
-                                    textAlign = TextAlign.Center,
+                                    textAlign = TextAlign.Center
                                 ),
                                 modifier = Modifier
                                     .align(Alignment.BottomCenter)
                                     .padding(bottom = 30.dp)
                             )
-
                         }
+
                         Row(
-                            modifier = Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = 10.dp, end = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text(text = "Min Today: ${oneCall.hourly?.first()?.temp!!.toTemperature(preferenceUnits.temperature)}", color = Color.White, fontWeight = FontWeight.Bold)
-                            Text(text = "Max Today: ${oneCall.hourly?.last()?.temp!!.toTemperature(preferenceUnits.temperature)}", color = Color.White, fontWeight = FontWeight.Bold)
+                            Text(
+                                text = "Min Today: ${
+                                    oneCall.hourly?.firstOrNull()?.temp?.toTemperature(preferenceUnits.temperature).orEmpty()
+                                }",
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold
+                            )
+
+                            Text(
+                                text = "Max Today: ${
+                                    oneCall.hourly?.lastOrNull()?.temp?.toTemperature(preferenceUnits.temperature).orEmpty()
+                                }",
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold
+                            )
                         }
 
                         Spacer(modifier = Modifier.height(30.dp))
+
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(start = 15.dp, end = 15.dp)
                         ) {
-                            BottomRecycler(
-                                oneCall.hourly!!,
-                                preferenceUnits,
-                            )
+                            oneCall.hourly?.let { hourlyList ->
+                                BottomRecycler(
+                                    hourlyList,
+                                    preferenceUnits
+                                )
+                            }
                         }
                     }
-
                 }
 
-                // Bottom composable containing hourly items
                 Column(
                     modifier = Modifier
                         .constrainAs(bottomLayout) {
@@ -310,7 +332,6 @@ fun WeatherScreen(
                         viewModel = viewModel
                     )
                 }
-
             }
         }
     }
@@ -324,10 +345,8 @@ fun LoadingScreen() {
             .fillMaxSize()
             .background(Color.Transparent)
     ) {
-
         val (centerLayout) = createRefs()
 
-        // Open weather image
         CircularProgressIndicator(
             modifier = Modifier
                 .constrainAs(centerLayout) {
@@ -352,10 +371,8 @@ fun ErrorScreen(
             .fillMaxSize()
             .padding(start = 20.dp, bottom = 50.dp, end = 20.dp)
     ) {
-
         val (titleLayout, descriptionLayout, retryButton) = createRefs()
 
-        // Ooops text
         Text(
             text = "Ooops!",
             style = TextStyle(
@@ -370,10 +387,9 @@ fun ErrorScreen(
                     start.linkTo(parent.start)
                 }
                 .height(IntrinsicSize.Min)
-                .padding(0.dp, 0.dp, 0.dp, 10.dp)
+                .padding(bottom = 10.dp)
         )
 
-        // Error message text
         Text(
             text = error.message,
             style = TextStyle(
@@ -391,11 +407,8 @@ fun ErrorScreen(
                 .padding(bottom = 10.dp)
         )
 
-        // Retry button
         Button(
-            onClick = {
-                retry.invoke()
-            },
+            onClick = { retry.invoke() },
             shape = RoundedCornerShape(50),
             modifier = Modifier
                 .constrainAs(retryButton) {
@@ -410,7 +423,6 @@ fun ErrorScreen(
         ) {
             Text(text = "Retry")
         }
-
     }
 }
 
@@ -424,10 +436,8 @@ fun FailureScreen(
             .fillMaxSize()
             .padding(start = 20.dp, bottom = 50.dp, end = 20.dp)
     ) {
-
         val (titleLayout, descriptionLayout, retryButton) = createRefs()
 
-        // Ooops text
         Text(
             text = "Ooops!",
             style = TextStyle(
@@ -442,10 +452,9 @@ fun FailureScreen(
                     start.linkTo(parent.start)
                 }
                 .height(IntrinsicSize.Min)
-                .padding(0.dp, 0.dp, 0.dp, 10.dp)
+                .padding(bottom = 10.dp)
         )
 
-        // Error message text
         Text(
             text = message,
             style = TextStyle(
@@ -463,11 +472,8 @@ fun FailureScreen(
                 .padding(bottom = 10.dp)
         )
 
-        // Retry button
         Button(
-            onClick = {
-                retry.invoke()
-            },
+            onClick = { retry.invoke() },
             shape = RoundedCornerShape(50),
             modifier = Modifier
                 .constrainAs(retryButton) {
@@ -482,6 +488,5 @@ fun FailureScreen(
         ) {
             Text(text = "Retry")
         }
-
     }
 }

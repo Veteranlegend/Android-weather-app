@@ -1,0 +1,25 @@
+# Gradle
+.gradle/
+build/
+**/build/
+
+# Local config
+local.properties
+
+# IDE
+.idea/
+*.iml
+
+# OS
+.DS_Store
+
+# Kotlin
+*.log
+
+# Android
+captures/
+.externalNativeBuild/
+
+# Node (just in case)
+node_modules/
+package-lock.json

@@ -29,6 +29,7 @@ import me.example.android.weatherapp.MainViewModel
 fun FavoriteContent(viewModel: MainViewModel, navController: NavController) {
 
     val list by viewModel.favoriteCities.collectAsState()
+
     Column(modifier = Modifier.fillMaxSize()) {
         Row(
             modifier = Modifier
@@ -39,6 +40,7 @@ fun FavoriteContent(viewModel: MainViewModel, navController: NavController) {
                 Icon(imageVector = Icons.Default.ArrowBack, contentDescription = "back")
             }
         }
+
         if (list.isEmpty()) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -50,13 +52,14 @@ fun FavoriteContent(viewModel: MainViewModel, navController: NavController) {
         } else {
             LazyColumn {
                 items(list) {
-                    Card(modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(10.dp)
-                        .clickable {
-                            viewModel.selectFavoriteCity(it)
-                            navController.navigate("weather/${it.latitude}/${it.longitude}/${it.cityName}")
-                        }) {
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(10.dp)
+                            .clickable {
+                                navController.navigate("weather/${it.latitude}/${it.longitude}/${it.cityName}")
+                            }
+                    ) {
                         Column {
                             Text(text = it.cityName, fontSize = 25.sp)
                             Text(text = it.latitude.toString(), fontSize = 15.sp)

@@ -10,12 +10,18 @@ import retrofit2.http.Query
 interface OpenWeatherApi {
 
     @GET("weather")
-    suspend fun fetchCurrentWeather(@Query("appid") appid: String, @Query("q") q: String) : Response<CurrentWeatherResponse>
+    suspend fun fetchCurrentWeather(
+        @Query("q") q: String,
+        @Query("appid") appid: String,
+        @Query("units") units: String = "metric"
+    ): Response<CurrentWeatherResponse>
 
-    @GET("onecall")
-    suspend fun fetchOneCall(@Query("appid") appid: String, @Query("lat") lat: Double, @Query("lon") lon: Double) : Response<OneCallResponse>
+
 
     @GET("forecast")
-    suspend fun fetchFiveDayWeather(@Query("appid") appid: String, @Query("q") q: String) : Response<FiveDayWeatherForecastResponse>
-
+    suspend fun fetchFiveDayWeather(
+        @Query("q") q: String,
+        @Query("appid") appid: String,
+        @Query("units") units: String = "metric"
+    ): Response<FiveDayWeatherForecastResponse>
 }
